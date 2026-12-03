@@ -1,4 +1,4 @@
-name: Build LuckyTool CI APK
+name: Build LuckyTool Release APK
 
 on:
   workflow_dispatch:
@@ -34,33 +34,46 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" --install "platforms;android-37.1"
 
-      - name: Generate keystore
+      - name: Generate CI signing keystore
+        shell: bash
         run: |
           mkdir -p keystore
+
           keytool -genkeypair \
-            -keystore "$PWD/keystore/ci-debug.jks" \
+            -keystore "$PWD/keystore/ci-release.jks" \
             -storepass android \
             -keypass android \
-            -alias androiddebugkey \
+            -alias luckytool \
             -keyalg RSA \
             -keysize 2048 \
             -validity 10000 \
-            -dname "CN=LuckyTool CI,O=Debug,C=US"
+            -dname "CN=LuckyTool CI,O=LuckyTool,C=VN"
 
           cat > keystore/keystore.properties <<EOF
-          storeFile=$PWD/keystore/ci-debug.jks
+          storeFile=$PWD/keystore/ci-release.jks
           storePassword=android
-          keyAlias=androiddebugkey
+          keyAlias=luckytool
           keyPassword=android
           EOF
 
-      - name: Build APK
-        run: bash gradlew :app:assembleDebug --no-daemon --stacktrace
+      - name: Build Release APK
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease \
+            --no-daemon \
+            --parallel \
+            --build-cache \
+            --stacktrace
 
-      - name: Upload APK
+      - name: Show APK size
+        run: |
+          ls -lh app/build/outputs/apk/release/*.apk
+
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: LuckyTool-CI-Debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: LuckyTool-CI-Release
+          path: app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+          compression-level: 0
           retention-days: 30
