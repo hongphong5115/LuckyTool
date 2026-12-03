@@ -76,11 +76,11 @@
 -keepattributes Signature
 
 #指定外部模糊字典
--obfuscationdictionary ../keystore/proguard-custom.txt
+#-obfuscationdictionary ../keystore/proguard-custom.txt
 #指定class模糊字典
--classobfuscationdictionary ../keystore/proguard-custom.txt
+#-classobfuscationdictionary ../keystore/proguard-custom.txt
 #指定package模糊字典
--packageobfuscationdictionary ../keystore/proguard-custom.txt
+#-packageobfuscationdictionary ../keystore/proguard-custom.txt
 
 # 崩溃日志手机端显示
 -keep class com.simple.spiderman.** { *; }
